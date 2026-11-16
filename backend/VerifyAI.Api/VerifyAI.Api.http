@@ -1,0 +1,6 @@
+@VerifyAI.Api_HostAddress = http://localhost:5135
+
+GET {{VerifyAI.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

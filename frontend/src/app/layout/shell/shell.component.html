@@ -1,0 +1,211 @@
+<div class="app-layout">
+  <!-- Mobile Drawer Backdrop -->
+  <div class="drawer-backdrop" *ngIf="mobileMenuOpen" (click)="closeMobileMenu()"></div>
+
+  <!-- A. Expanded Left Sidebar -->
+  <aside class="sidebar" [class.open]="mobileMenuOpen">
+    <!-- Brand / Logo -->
+    <div class="sidebar-header">
+      <div class="brand-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="24" height="24" rx="6" fill="#0F766E"/>
+          <path d="M7 12.5L10.5 16L17 8.5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">Verify<span class="brand-accent">AI</span></span>
+      </div>
+      <button class="mobile-close-btn" (click)="closeMobileMenu()" aria-label="Close menu">&times;</button>
+    </div>
+
+    <!-- Navigation Groups -->
+    <nav class="sidebar-nav">
+      <!-- 1. Workspace Section -->
+      <div class="nav-section-title">WORKSPACE</div>
+      <ul class="nav-list">
+        <li>
+          <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/projects" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">📁</span>
+            <span class="nav-label">Projects</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/project-files" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">📄</span>
+            <span class="nav-label">Project Files</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/requirements" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">📋</span>
+            <span class="nav-label">Requirements</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/mapping" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">🔗</span>
+            <span class="nav-label">Requirement Mapping</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/test-plans" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">📝</span>
+            <span class="nav-label">Test Plans</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/test-runs" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">▶️</span>
+            <span class="nav-label">Test Runs</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/defects" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">🐞</span>
+            <span class="nav-label">Defects</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/code-changes" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">🔄</span>
+            <span class="nav-label">Code Changes</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/ai-suggestions" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">💡</span>
+            <span class="nav-label">AI Suggestions</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/reports" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">📑</span>
+            <span class="nav-label">Reports</span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- 2. Billing Section -->
+      <div class="nav-section-title">BILLING</div>
+      <ul class="nav-list">
+        <li>
+          <a routerLink="/billing" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">💳</span>
+            <span class="nav-label">Billing & Payments</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/pricing" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">🏷️</span>
+            <span class="nav-label">Pricing & Plans</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/credits" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">⚡</span>
+            <span class="nav-label">AI Credits & Usage</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/invoices" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">🧾</span>
+            <span class="nav-label">Payments & Invoices</span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- 3. Administration Section -->
+      <div class="nav-section-title">ADMINISTRATION</div>
+      <ul class="nav-list">
+        <li>
+          <a routerLink="/settings" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label">Settings</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/security" routerLinkActive="active" (click)="closeMobileMenu()">
+            <span class="nav-icon">🛡️</span>
+            <span class="nav-label">Security & Privacy</span>
+          </a>
+        </li>
+        <!-- Owner Console (Visible only to authorized Owner role) -->
+        <li *ngIf="auth.isOwner()">
+          <a routerLink="/admin" routerLinkActive="active" class="owner-link" (click)="closeMobileMenu()">
+            <span class="nav-icon">👑</span>
+            <span class="nav-label">Admin / Owner Console</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="privacy-indicator">
+        <span class="privacy-dot"></span>
+        <span class="privacy-text">Local-First Mode</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Container -->
+  <div class="main-wrapper">
+    <!-- B. Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" (click)="toggleMobileMenu()" aria-label="Toggle Navigation">
+          <span></span><span></span><span></span>
+        </button>
+
+        <!-- Active Project Selector -->
+        <div class="project-selector" *ngIf="projects.length > 0; else noProjectsTpl">
+          <span class="project-label">Project:</span>
+          <select [ngModel]="selectedProjectId" (ngModelChange)="onProjectChange($event)" class="project-select">
+            <option *ngFor="let p of projects" [value]="p.id">{{ p.name }}</option>
+          </select>
+          <span class="version-tag" *ngIf="activeProject?.currentVersion">{{ activeProject?.currentVersion }}</span>
+        </div>
+        <ng-template #noProjectsTpl>
+          <span class="project-none">No Active Project</span>
+        </ng-template>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Execution Status Pill -->
+        <div class="execution-status" title="Local verification execution engine status">
+          <span class="status-indicator"></span>
+          <span>Engine: Ready</span>
+        </div>
+
+        <!-- Role Switcher for Verification & Authorization Testing -->
+        <div class="role-selector-box" title="Switch role to verify permission enforcement">
+          <label class="role-lbl">Role:</label>
+          <select [ngModel]="currentUser.role" (ngModelChange)="onRoleChange($event)" class="role-select">
+            <option value="Developer">Developer</option>
+            <option value="Reviewer">Reviewer</option>
+            <option value="Admin">Admin</option>
+            <option value="Owner">Owner</option>
+          </select>
+        </div>
+
+        <!-- User Profile Menu -->
+        <div class="user-profile">
+          <div class="avatar">{{ currentUser.username.charAt(0).toUpperCase() }}</div>
+          <div class="user-meta">
+            <span class="user-name">{{ currentUser.username }}</span>
+            <span class="user-role">{{ currentUser.role }}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- C. Main Content Area -->
+    <main class="content-area">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,319 @@
+<div class="dashboard-page">
+  <!-- A. Header -->
+  <div class="dashboard-header">
+    <div class="header-titles">
+      <h1 class="page-title">Verification Dashboard</h1>
+      <p class="page-subtitle">
+        Continuous software verification, requirement traceability, isolated test runs, and controlled patch delivery.
+      </p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="loadDashboardData()" [disabled]="loading">
+        <span>🔄 Refresh</span>
+      </button>
+      <va-button variant="primary" (action)="triggerLiveTestRun()" [loading]="isTriggeringRun">
+        <span>▶️ Run Verification Tests</span>
+      </va-button>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-panel" *ngIf="error">
+    <div class="error-icon">⚠️</div>
+    <div class="error-content">
+      <strong>Unable to connect to VerifyAI Backend Service</strong>
+      <p>{{ error }}</p>
+    </div>
+    <button class="btn btn-secondary btn-sm" (click)="loadDashboardData()">Retry Connection</button>
+  </div>
+
+  <!-- Loading Skeleton -->
+  <div class="skeleton-grid" *ngIf="loading && !data">
+    <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
+  </div>
+
+  <!-- Main Content when data loaded -->
+  <ng-container *ngIf="data && !error">
+    <!-- Empty State if 0 projects -->
+    <div class="empty-dashboard-card" *ngIf="data.totalProjects === 0">
+      <div class="empty-icon">📁</div>
+      <h2>Welcome to VerifyAI</h2>
+      <p>
+        VerifyAI automates rigorous software verification, maps functional requirements to code,
+        proposes isolated patches for defects, and prepares validated delivery packages.
+      </p>
+      <div class="empty-actions">
+        <a routerLink="/projects" class="btn btn-primary">Create Your First Project</a>
+      </div>
+    </div>
+
+    <!-- B. Overview Cards (6 core metrics from Section 6) -->
+    <section class="overview-grid" *ngIf="data.totalProjects > 0">
+      <va-stat-card
+        title="Total Projects"
+        [value]="data.totalProjects"
+        subtitle="Registered codebases"
+        link="/projects"
+        icon="📁">
+      </va-stat-card>
+
+      <va-stat-card
+        title="Confirmed Requirements"
+        [value]="data.totalConfirmedRequirements"
+        subtitle="Active verified specs"
+        link="/requirements"
+        icon="📋">
+      </va-stat-card>
+
+      <va-stat-card
+        title="Total Test Cases"
+        [value]="data.totalTestCases"
+        subtitle="Planned test scenarios"
+        link="/test-plans"
+        icon="📝">
+      </va-stat-card>
+
+      <va-stat-card
+        title="Test Execution Rate"
+        [value]="data.testExecutionRate"
+        suffix="%"
+        subtitle="Suite execution coverage"
+        link="/test-runs"
+        icon="🎯">
+      </va-stat-card>
+
+      <va-stat-card
+        title="Open Defects"
+        [value]="data.openDefects"
+        subtitle="Unresolved code issues"
+        link="/defects"
+        icon="🐞">
+      </va-stat-card>
+
+      <va-stat-card
+        title="Available AI Credits"
+        [value]="data.availableAiCredits"
+        subtitle="INR billing balance"
+        link="/credits"
+        icon="⚡">
+      </va-stat-card>
+    </section>
+
+    <!-- Two Column Layout: Execution Distribution & Open Defects -->
+    <div class="dashboard-row-2col">
+      <!-- D. Test Results Summary -->
+      <div class="va-card">
+        <div class="va-card-header">
+          <h2 class="va-card-title">Test Results Distribution</h2>
+          <span class="coverage-pill">{{ data.testResultsSummary.totalExecuted }} / {{ data.testResultsSummary.totalPlanned }} Executed</span>
+        </div>
+
+        <div class="distribution-bar-container">
+          <div class="distribution-bar">
+            <div class="segment-passed"
+                 [style.width.%]="(data.testResultsSummary.passed / data.testResultsSummary.totalExecuted) * 100"
+                 title="Passed: {{ data.testResultsSummary.passed }}"></div>
+            <div class="segment-failed"
+                 [style.width.%]="(data.testResultsSummary.failed / data.testResultsSummary.totalExecuted) * 100"
+                 title="Failed: {{ data.testResultsSummary.failed }}"></div>
+            <div class="segment-blocked"
+                 [style.width.%]="(data.testResultsSummary.blocked / data.testResultsSummary.totalExecuted) * 100"
+                 title="Blocked: {{ data.testResultsSummary.blocked }}"></div>
+          </div>
+        </div>
+
+        <div class="distribution-legend">
+          <div class="legend-item">
+            <span class="legend-dot dot-passed"></span>
+            <span class="legend-label">Passed</span>
+            <span class="legend-count">{{ data.testResultsSummary.passed }}</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-failed"></span>
+            <span class="legend-label">Failed</span>
+            <span class="legend-count">{{ data.testResultsSummary.failed }}</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-blocked"></span>
+            <span class="legend-label">Blocked</span>
+            <span class="legend-count">{{ data.testResultsSummary.blocked }}</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-nottested"></span>
+            <span class="legend-label">Not Tested</span>
+            <span class="legend-count">{{ data.testResultsSummary.notTested }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- E. Open Defects by Severity -->
+      <div class="va-card">
+        <div class="va-card-header">
+          <h2 class="va-card-title">Open Defects by Severity</h2>
+          <a routerLink="/defects" class="card-action-link">View All &rarr;</a>
+        </div>
+
+        <div class="severity-list">
+          <div class="severity-item" *ngFor="let s of data.defectsBySeverity">
+            <div class="severity-info">
+              <va-badge [status]="s.severity"></va-badge>
+              <span class="severity-label">{{ s.severity }} Severity</span>
+            </div>
+            <span class="severity-count">{{ s.count }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- F. Pending Actions (Patches, AI suggestions, Requirement reviews, Test approvals) -->
+    <section class="pending-section">
+      <div class="va-card">
+        <div class="va-card-header">
+          <h2 class="va-card-title">Pending Governance Actions</h2>
+          <span class="subtitle-text">Authorized review workflows awaiting decision</span>
+        </div>
+
+        <div class="pending-grid">
+          <div class="pending-card">
+            <span class="pending-number">{{ data.pendingActions.pendingCodeChanges }}</span>
+            <span class="pending-title">Code Patches</span>
+            <p class="pending-desc">Unified diffs staged for review and approval.</p>
+            <a routerLink="/code-changes" class="btn btn-secondary btn-sm">Review Patches</a>
+          </div>
+
+          <div class="pending-card">
+            <span class="pending-number">{{ data.pendingActions.pendingAiSuggestions }}</span>
+            <span class="pending-title">AI Suggestions</span>
+            <p class="pending-desc">Automated architectural & refactor suggestions.</p>
+            <a routerLink="/ai-suggestions" class="btn btn-secondary btn-sm">Review Suggestions</a>
+          </div>
+
+          <div class="pending-card">
+            <span class="pending-number">{{ data.pendingActions.pendingRequirementReviews }}</span>
+            <span class="pending-title">Requirements In Review</span>
+            <p class="pending-desc">AI-extracted requirements awaiting confirmation.</p>
+            <a routerLink="/requirements" class="btn btn-secondary btn-sm">Confirm Specs</a>
+          </div>
+
+          <div class="pending-card">
+            <span class="pending-number">{{ data.pendingActions.pendingTestPlanApprovals }}</span>
+            <span class="pending-title">Test Plan Approvals</span>
+            <p class="pending-desc">Generated test cases awaiting QA approval.</p>
+            <a routerLink="/test-plans" class="btn btn-secondary btn-sm">Review Plans</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Column: Recent Activity & Recent Reports -->
+    <div class="dashboard-row-2col">
+      <!-- C. Project Activity -->
+      <div class="va-card">
+        <div class="va-card-header">
+          <h2 class="va-card-title">Recent Project Activity</h2>
+          <span class="subtitle-text">Audited events</span>
+        </div>
+
+        <div class="activity-feed">
+          <div class="activity-entry" *ngFor="let ev of data.recentActivity">
+            <div class="activity-time">{{ ev.timestamp | date:'shortTime' }}</div>
+            <div class="activity-details">
+              <div class="activity-title-row">
+                <span class="activity-title">{{ ev.title }}</span>
+                <va-badge [status]="ev.status"></va-badge>
+              </div>
+              <p class="activity-desc">{{ ev.description }}</p>
+            </div>
+          </div>
+          <div class="empty-subtext" *ngIf="data.recentActivity.length === 0">
+            No activity recorded yet for active project.
+          </div>
+        </div>
+      </div>
+
+      <!-- H. Recent Reports -->
+      <div class="va-card">
+        <div class="va-card-header">
+          <h2 class="va-card-title">Verification Delivery Packages</h2>
+          <a routerLink="/reports" class="card-action-link">View All &rarr;</a>
+        </div>
+
+        <div class="reports-list">
+          <div class="report-entry" *ngFor="let rep of data.recentReports">
+            <div class="report-meta">
+              <span class="report-name">{{ rep.reportName }}</span>
+              <span class="report-specs">{{ rep.version }} &bull; {{ (rep.fileSizeBytes / 1024) | number:'1.0-1' }} KB &bull; {{ rep.generatedAt | date:'mediumDate' }}</span>
+            </div>
+            <div class="report-actions">
+              <a *ngIf="rep.artifactExists" [href]="getDownloadUrl(rep.id)" class="btn btn-secondary btn-sm" download>
+                ⬇️ Download
+              </a>
+              <span *ngIf="!rep.artifactExists" class="badge badge-neutral">Unavailable</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Health & Local-First Privacy -->
+    <div class="dashboard-row-2col">
+      <!-- I. System Health -->
+      <div class="va-card">
+        <div class="va-card-header">
+          <h2 class="va-card-title">Verified System Health</h2>
+          <span class="badge badge-healthy">Live Telemetry</span>
+        </div>
+
+        <div class="health-table-box">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Status</th>
+                <th>Latency</th>
+                <th>Diagnostic Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let h of data.systemHealth">
+                <td><strong>{{ h.component }}</strong></td>
+                <td><va-badge [status]="h.status"></va-badge></td>
+                <td><code>{{ h.latency }}</code></td>
+                <td class="text-secondary">{{ h.details }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- J. Privacy Status & External Transfer Authorization -->
+      <div class="va-card">
+        <div class="va-card-header">
+          <h2 class="va-card-title">Privacy & Data Boundary</h2>
+          <span class="badge badge-healthy">{{ data.privacyStatus.mode }}</span>
+        </div>
+
+        <div class="privacy-box">
+          <div class="privacy-callout">
+            <p>{{ data.privacyStatus.description }}</p>
+          </div>
+
+          <div class="privacy-metric-row">
+            <div class="p-metric">
+              <span class="p-label">Pending External Transfers:</span>
+              <span class="p-val">{{ data.privacyStatus.pendingAuthorizations }}</span>
+            </div>
+            <div class="p-metric">
+              <span class="p-label">Isolated Local Execution:</span>
+              <span class="p-val text-success">Enabled & Active</span>
+            </div>
+          </div>
+
+          <div class="privacy-actions">
+            <a routerLink="/security" class="btn btn-secondary btn-sm">Manage Data Boundary &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

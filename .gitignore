@@ -1,0 +1,7 @@
+﻿**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+backend/VerifyAI.Api/Storage/
+backend/VerifyAI.Api/verifyai.db
