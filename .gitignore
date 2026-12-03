@@ -1,7 +1,9 @@
-﻿**/bin/
+﻿# Shared build, dependency, and database ignores across all projects
+**/bin/
 **/obj/
 **/node_modules/
 **/dist/
 **/.angular/
-backend/VerifyAI.Api/Storage/
-backend/VerifyAI.Api/verifyai.db
+**/*.db
+**/*.db-shm
+**/*.db-wal

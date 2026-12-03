@@ -1,0 +1,4 @@
+backend/VerifyAI.Api/Storage/
+backend/VerifyAI.Api/verifyai.db
+backend/VerifyAI.Api/verifyai.db-shm
+backend/VerifyAI.Api/verifyai.db-wal
