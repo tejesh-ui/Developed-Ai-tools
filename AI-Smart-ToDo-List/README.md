@@ -174,3 +174,16 @@ Set production secrets as environment variables before starting (`AI__ApiKey` or
 1. Right-click the **AIToDoList** project in **Solution Explorer** and choose **Publish...**.
 2. Choose **Folder** (for local/server deployment) or **Azure** (Azure App Service).
 3. Click **Publish** to generate the release build output.
+
+---
+
+## Run Live from GitHub (Codespaces & Docker)
+
+### Run Inside GitHub with Codespaces
+1. Open the GitHub repository → **Code** → **Codespaces** → **New with options...**
+2. Select **AI Smart To-Do List (.NET 10)** (`.devcontainer/ai-smart-todo-list/devcontainer.json`).
+3. Codespaces automatically restores dependencies, creates `aitodolist.db`, runs the app on port `5171`, and opens the live preview URL.
+
+### Deploy to Railway, Render, or Any Docker Host
+- Use the included `Dockerfile` (inside `AI-Smart-ToDo-List/`) and set the service **Root Directory** to `AI-Smart-ToDo-List`.
+- The app automatically applies EF Core SQLite migrations on startup and binds to `$PORT` (default `8080`).

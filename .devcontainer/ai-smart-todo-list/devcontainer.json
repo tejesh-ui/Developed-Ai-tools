@@ -1,0 +1,20 @@
+{
+  "name": "AI Smart To-Do List (.NET 10)",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:10.0-noble",
+  "forwardPorts": [5171],
+  "portsAttributes": {
+    "5171": {
+      "label": "AI Smart To-Do List",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "cd AI-Smart-ToDo-List/AIToDoList && dotnet restore && dotnet build",
+  "postAttachCommand": "cd AI-Smart-ToDo-List/AIToDoList && dotnet run --urls http://0.0.0.0:5171",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp"
+      ]
+    }
+  }
+}

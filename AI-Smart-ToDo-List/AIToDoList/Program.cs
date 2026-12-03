@@ -21,6 +21,13 @@ builder.Services.AddHttpClient<AIService>(client =>
 
 var app = builder.Build();
 
+// Automatically create or update the SQLite database on startup (useful for Docker & Codespaces).
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    dbContext.Database.Migrate();
+}
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
