@@ -1,0 +1,264 @@
+@model List<AIToDoList.Models.TaskItem>
+
+@{
+    ViewData["Title"] = "Dashboard";
+    string currentFilter = ViewBag.CurrentFilter ?? "all";
+    bool isMockAI = ViewBag.IsMockAI ?? true;
+    int totalTasks = ViewBag.TotalTasks ?? 0;
+    int pendingTasks = ViewBag.PendingTasks ?? 0;
+    int completedTasks = ViewBag.CompletedTasks ?? 0;
+    int? retryTaskId = TempData["RetryTaskId"] != null
+        ? Convert.ToInt32(TempData["RetryTaskId"])
+        : null;
+}
+
+@functions {
+    string GetPriorityBadgeClass(string priority) => priority switch
+    {
+        "High" => "bg-danger text-white",
+        "Low" => "bg-success text-white",
+        _ => "bg-warning text-dark"
+    };
+
+    string FormatDuration(int minutes)
+    {
+        if (minutes < 60)
+        {
+            return minutes == 1 ? "1 min" : $"{minutes} mins";
+        }
+
+        int hours = minutes / 60;
+        int remainingMinutes = minutes % 60;
+        string hourLabel = hours == 1 ? "1 hour" : $"{hours} hours";
+
+        return remainingMinutes == 0
+            ? hourLabel
+            : $"{hourLabel} {remainingMinutes} mins";
+    }
+
+    string[] SplitSteps(string? steps)
+    {
+        if (string.IsNullOrWhiteSpace(steps))
+        {
+            return Array.Empty<string>();
+        }
+
+        return steps.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+}
+
+<!-- Dashboard Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h1 class="h3 fw-bold mb-0">Task Dashboard</h1>
+            <span class="badge rounded-pill @(isMockAI ? "bg-light text-dark border" : "bg-primary-subtle text-primary border border-primary-subtle")">
+                @(isMockAI ? "Mock AI Mode" : "Live AI Mode")
+            </span>
+        </div>
+        <p class="text-muted small mb-0 mt-1">
+            Organize your tasks and click <strong>Analyze with AI</strong> for priority, time estimates, and actionable steps.
+        </p>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-primary px-3">+ Add Task</a>
+    </div>
+</div>
+
+<!-- Success / Error Feedback Banners -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2" role="alert">
+        <div>
+            <strong>AI Analysis Notice:</strong> @TempData["ErrorMessage"]
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            @if (retryTaskId.HasValue)
+            {
+                <form asp-action="Analyze" asp-route-id="@retryTaskId.Value" asp-route-filter="@currentFilter" method="post" class="d-inline prevent-double-submit">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" data-submitting-text="Retrying...">Retry</button>
+                </form>
+            }
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+}
+
+<!-- Task Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="summary-card p-3 h-100">
+            <div class="text-muted small fw-medium">Total Tasks</div>
+            <div class="fs-2 fw-bold text-dark mt-1">@totalTasks</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="summary-card p-3 h-100">
+            <div class="text-muted small fw-medium">Pending Tasks</div>
+            <div class="fs-2 fw-bold text-primary mt-1">@pendingTasks</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="summary-card p-3 h-100">
+            <div class="text-muted small fw-medium">Completed Tasks</div>
+            <div class="fs-2 fw-bold text-success mt-1">@completedTasks</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Buttons -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="btn-group" role="group" aria-label="Filter tasks">
+        <a asp-action="Index" asp-route-filter="all"
+           class="btn btn-sm @(currentFilter == "all" ? "btn-dark" : "btn-outline-dark")">
+            All Tasks (@totalTasks)
+        </a>
+        <a asp-action="Index" asp-route-filter="pending"
+           class="btn btn-sm @(currentFilter == "pending" ? "btn-dark" : "btn-outline-dark")">
+            Pending (@pendingTasks)
+        </a>
+        <a asp-action="Index" asp-route-filter="completed"
+           class="btn btn-sm @(currentFilter == "completed" ? "btn-dark" : "btn-outline-dark")">
+            Completed (@completedTasks)
+        </a>
+    </div>
+</div>
+
+<!-- Task List -->
+@if (!Model.Any())
+{
+    <div class="task-card p-5 text-center">
+        <h2 class="h5 fw-semibold mb-2">No tasks to display</h2>
+        <p class="text-muted mb-3">
+            @(currentFilter == "all"
+                ? "Add your first task to start organizing your day with AI."
+                : $"There are no {currentFilter} tasks right now.")
+        </p>
+        <a asp-action="Create" class="btn btn-primary btn-sm">+ Add Task</a>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var task in Model)
+        {
+            var steps = SplitSteps(task.SuggestedSteps);
+            bool hasAiAnalysis = task.EstimatedMinutes.HasValue
+                || steps.Length > 0
+                || !string.IsNullOrWhiteSpace(task.AIReason);
+
+            <div class="task-card p-3 p-md-4 @(task.IsCompleted ? "task-card-completed" : "")">
+                <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                    <div class="flex-grow-1">
+                        <!-- Title and Badges -->
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <h2 class="h5 fw-semibold mb-0 @(task.IsCompleted ? "text-decoration-line-through text-muted" : "text-dark")">
+                                @task.Title
+                            </h2>
+                            <span class="badge @GetPriorityBadgeClass(task.Priority)">@task.Priority Priority</span>
+                            <span class="badge bg-light text-dark border">@task.Category</span>
+                            @if (task.IsCompleted)
+                            {
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">Completed</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary border">Pending</span>
+                            }
+                        </div>
+
+                        <!-- Metadata -->
+                        <div class="text-muted small mb-2">
+                            <span class="me-3">
+                                <strong>Due:</strong> @(task.DueDate.HasValue ? task.DueDate.Value.ToString("MMM dd, yyyy") : "None")
+                            </span>
+                            <span>
+                                <strong>Created:</strong> @task.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                            </span>
+                        </div>
+
+                        <!-- Description -->
+                        @if (!string.IsNullOrWhiteSpace(task.Description))
+                        {
+                            <p class="mb-3 text-body-secondary">@task.Description</p>
+                        }
+
+                        <!-- AI Suggestions -->
+                        @if (hasAiAnalysis)
+                        {
+                            <div class="ai-suggestions-box p-3 mt-2">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <span class="fw-semibold small text-primary">AI Suggestions</span>
+                                    @if (task.EstimatedMinutes.HasValue)
+                                    {
+                                        <span class="badge bg-white text-dark border">
+                                            Estimated Time: @FormatDuration(task.EstimatedMinutes.Value)
+                                        </span>
+                                    }
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(task.AIReason))
+                                {
+                                    <p class="small mb-2">
+                                        <strong>Reason:</strong> @task.AIReason
+                                    </p>
+                                }
+
+                                @if (steps.Length > 0)
+                                {
+                                    <div class="small fw-semibold mb-1">Suggested Steps:</div>
+                                    <ol class="small mb-0 ps-3">
+                                        @foreach (var step in steps)
+                                        {
+                                            <li class="mb-1">@step</li>
+                                        }
+                                    </ol>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="small text-muted fst-italic mt-2">
+                                Not analyzed yet — click <strong>Analyze with AI</strong> to generate priority, time estimate, and steps.
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-row flex-lg-column flex-wrap gap-2 justify-content-start align-items-stretch flex-shrink-0">
+                        <form asp-action="Analyze" asp-route-id="@task.Id" asp-route-filter="@currentFilter" method="post" class="prevent-double-submit">
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100" data-submitting-text="Analyzing...">
+                                Analyze with AI
+                            </button>
+                        </form>
+
+                        @if (!task.IsCompleted)
+                        {
+                            <form asp-action="Complete" asp-route-id="@task.Id" asp-route-filter="@currentFilter" method="post" class="prevent-double-submit">
+                                <button type="submit" class="btn btn-sm btn-outline-success w-100" data-submitting-text="Completing...">
+                                    Complete
+                                </button>
+                            </form>
+                        }
+
+                        <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-sm btn-outline-secondary">
+                            Edit
+                        </a>
+
+                        <a asp-action="Delete" asp-route-id="@task.Id" class="btn btn-sm btn-outline-danger">
+                            Delete
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

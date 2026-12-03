@@ -1,0 +1,29 @@
+# .NET build and IDE artifacts
+bin/
+obj/
+out/
+publish/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vscode/
+
+# Keep Bootstrap and jQuery libraries inside wwwroot/lib/**/dist even if a parent .gitignore ignores dist/
+!AIToDoList/wwwroot/lib/*/dist/
+!AIToDoList/wwwroot/lib/*/dist/**
+
+# SQLite local database files
+*.db
+*.db-shm
+*.db-wal
+
+# Local secrets and overrides (never commit API keys)
+secrets.json
+appsettings.Local.json
+AIToDoList/appsettings.Development.json
+
+# OS files
+Thumbs.db
+.DS_Store

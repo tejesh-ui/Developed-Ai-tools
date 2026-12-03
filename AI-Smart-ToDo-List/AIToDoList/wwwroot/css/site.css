@@ -1,0 +1,46 @@
+html {
+  font-size: 14px;
+  position: relative;
+  min-height: 100%;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  background-color: #ffffff;
+  color: #212529;
+  margin-bottom: 60px;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+/* Clean card styling for summary cards and task items */
+.summary-card {
+  background-color: #ffffff;
+  border: 1px solid #e9ecef;
+  border-radius: 0.75rem;
+}
+
+.task-card {
+  background-color: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.75rem;
+}
+
+.task-card-completed {
+  background-color: #f8f9fa;
+  border-color: #e9ecef;
+  opacity: 0.88;
+}
+
+.ai-suggestions-box {
+  background-color: #f8faff;
+  border: 1px solid #dce7ff;
+  border-radius: 0.5rem;
+}
